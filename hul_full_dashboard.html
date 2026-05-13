@@ -1,0 +1,277 @@
+
+<h2 class="sr-only">HUL Complete Interactive Financial Dashboard with KPI cards, revenue charts, margin trends, peer comparison, scenario prices, and a live DCF calculator with sliders.</h2>
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:var(--font-sans)}
+.d{padding:0 0 2rem}
+.ph{margin-bottom:1.25rem;display:flex;justify-content:space-between;align-items:flex-end}
+.ph h1{font-size:18px;font-weight:500;color:var(--color-text-primary)}
+.ph span{font-size:12px;color:var(--color-text-secondary)}
+.kpi-grid{display:grid;grid-template-columns:repeat(5,1fr);gap:10px;margin-bottom:1.25rem}
+.kpi{background:var(--color-background-secondary);border-radius:var(--border-radius-md);padding:14px 16px}
+.kl{font-size:10px;font-weight:500;letter-spacing:0.07em;text-transform:uppercase;color:var(--color-text-secondary);margin-bottom:8px}
+.kv{font-size:24px;font-weight:500;color:var(--color-text-primary);line-height:1.1}
+.ks{font-size:11px;color:var(--color-text-secondary);margin-top:5px}
+.red{color:#A32D2D}.grn{color:#3B6D11}
+.chart-row{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-bottom:1.25rem}
+.card{background:var(--color-background-primary);border:0.5px solid var(--color-border-tertiary);border-radius:var(--border-radius-lg);padding:18px}
+.ct{font-size:14px;font-weight:500;color:var(--color-text-primary);margin-bottom:10px}
+.leg{display:flex;gap:14px;margin-bottom:10px;font-size:11px;color:var(--color-text-secondary)}
+.leg span{display:flex;align-items:center;gap:5px}
+.dot{width:10px;height:10px;border-radius:2px;flex-shrink:0}
+.cw{position:relative}
+.sec{font-size:11px;font-weight:500;letter-spacing:0.07em;text-transform:uppercase;color:var(--color-text-secondary);padding-bottom:8px;border-bottom:0.5px solid var(--color-border-tertiary);margin-bottom:14px}
+.slider-row{margin-bottom:13px}
+.slider-row:last-child{margin-bottom:0}
+.st{display:flex;justify-content:space-between;margin-bottom:5px}
+.sn{font-size:13px;color:var(--color-text-secondary)}
+.sv{font-size:13px;font-weight:500;color:var(--color-text-primary)}
+input[type=range]{width:100%;cursor:pointer}
+.sb-wrap{display:flex;gap:0;margin-bottom:1.25rem}
+.sb-wrap button{flex:1;padding:8px;font-size:13px;background:var(--color-background-secondary);border:0.5px solid var(--color-border-tertiary);cursor:pointer;color:var(--color-text-secondary);transition:all .15s}
+.sb-wrap button:first-child{border-radius:var(--border-radius-md) 0 0 var(--border-radius-md)}
+.sb-wrap button:last-child{border-radius:0 var(--border-radius-md) var(--border-radius-md) 0}
+.sb-wrap button.act{background:var(--color-text-primary);color:var(--color-background-primary);border-color:var(--color-text-primary)}
+.live-kpi{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin-bottom:1.25rem}
+.lk{background:var(--color-background-secondary);border-radius:var(--border-radius-md);padding:12px 14px}
+.lkl{font-size:10px;text-transform:uppercase;letter-spacing:0.07em;color:var(--color-text-secondary);margin-bottom:5px}
+.lkv{font-size:20px;font-weight:500;color:var(--color-text-primary)}
+.peer-tbl{width:100%;border-collapse:collapse;font-size:12px}
+.peer-tbl th{font-size:10px;color:var(--color-text-secondary);font-weight:400;padding:5px 6px;text-align:right;border-bottom:0.5px solid var(--color-border-tertiary)}
+.peer-tbl th:first-child{text-align:left}
+.peer-tbl td{padding:7px 6px;text-align:right;border-bottom:0.5px solid var(--color-border-tertiary);color:var(--color-text-primary);font-size:12px}
+.peer-tbl td:first-child{text-align:left;font-weight:500}
+.peer-tbl tr:last-child td{border-bottom:none}
+.best{background:#EAF3DE;color:#3B6D11;border-radius:3px;padding:1px 5px;font-size:10px;font-weight:500}
+.fb-row{display:flex;align-items:center;gap:8px;margin-bottom:8px;font-size:11px}
+.fb-row:last-child{margin-bottom:0}
+.fb-lbl{width:120px;flex-shrink:0;color:var(--color-text-secondary)}
+.fb-track{flex:1;position:relative;height:20px;background:var(--color-background-secondary);border-radius:3px;overflow:hidden}
+.fb-fill{position:absolute;top:3px;height:14px;border-radius:2px;opacity:.75}
+.fb-line{position:absolute;top:0;width:2px;height:100%}
+.fb-ends{width:85px;text-align:right;color:var(--color-text-secondary);flex-shrink:0;font-size:10px}
+.ff-legend{font-size:10px;color:var(--color-text-secondary);margin-top:8px;padding-left:128px}
+.rev-box{background:var(--color-background-secondary);border-radius:var(--border-radius-lg);padding:16px}
+.rev-big{font-size:28px;font-weight:500;color:var(--color-text-primary);margin:6px 0 4px}
+.verdict-bar{padding:10px 14px;border-radius:var(--border-radius-md);font-size:13px;font-weight:500;margin-bottom:1.25rem;background:var(--color-background-secondary);color:var(--color-text-primary);display:flex;justify-content:space-between;align-items:center}
+.vl{font-size:10px;text-transform:uppercase;letter-spacing:.07em;color:var(--color-text-secondary)}
+</style>
+
+<div class="d">
+  <div class="ph">
+    <h1>HUL — Financial Model Dashboard</h1>
+    <span>Hindustan Unilever · Rahul Mandal · IIT Kanpur · 13 May 2026</span>
+  </div>
+
+  <!-- Static KPIs -->
+  <div class="kpi-grid">
+    <div class="kpi"><div class="kl">DCF Implied Price</div><div class="kv">₹957</div><div class="ks red">↓ 57.6% vs CMP</div></div>
+    <div class="kpi"><div class="kl">WACC</div><div class="kv">10.44%</div><div class="ks">β = 0.62 · ERP 5.5%</div></div>
+    <div class="kpi"><div class="kl">Reverse DCF Growth</div><div class="kv">7.10%</div><div class="ks">+0.59% vs 6.51% hist.</div></div>
+    <div class="kpi"><div class="kl">FY26 Revenue</div><div class="kv">₹64,468 Cr</div><div class="ks">EPS ₹64.01 · P/E 35x</div></div>
+    <div class="kpi"><div class="kl">Cash Conv. Cycle</div><div class="kv grn">–80 days</div><div class="ks">Near debt-free</div></div>
+  </div>
+
+  <!-- Charts row 1 -->
+  <div class="chart-row">
+    <div class="card">
+      <div class="ct">Revenue &amp; Net Profit (₹ Cr)</div>
+      <div class="leg">
+        <span><span class="dot" style="background:#378ADD"></span>Revenue</span>
+        <span><span class="dot" style="background:#1D9E75"></span>Net Profit</span>
+      </div>
+      <div class="cw" style="height:220px"><canvas id="c1" role="img" aria-label="Revenue and net profit bar chart FY21 to FY26">Revenue grew from ₹47,028 Cr to ₹64,468 Cr. Net profit grew from ₹7,999 Cr to ₹15,059 Cr.</canvas></div>
+    </div>
+    <div class="card">
+      <div class="ct">Margin Trends (%)</div>
+      <div class="leg">
+        <span><span class="dot" style="background:#BA7517;border-radius:50%"></span>EBITDA Margin</span>
+        <span><span class="dot" style="background:#D4537E;border-radius:50%"></span>Net Profit Margin</span>
+      </div>
+      <div class="cw" style="height:220px"><canvas id="c2" role="img" aria-label="EBITDA and net profit margin trends FY22 to FY26">EBITDA margin stable around 25-26%. Net profit margin spiked to 23.4% in FY26.</canvas></div>
+    </div>
+  </div>
+
+  <!-- Charts row 2 -->
+  <div class="chart-row" style="margin-bottom:1.25rem">
+    <div class="card">
+      <div class="ct">Peer Comparison</div>
+      <table class="peer-tbl">
+        <thead><tr><th>Company</th><th>P/E</th><th>ROCE %</th><th>Div. Yield</th><th>Mkt Cap (Cr)</th></tr></thead>
+        <tbody>
+          <tr><td>HUL</td><td>48.6x</td><td>28.4%</td><td>1.81%</td><td>5,31,477</td></tr>
+          <tr><td>ITC</td><td><span class="best">18.3x ✓</span></td><td>36.8%</td><td><span class="best">4.77% ✓</span></td><td>3,76,576</td></tr>
+          <tr><td>Nestle India</td><td>82.4x</td><td><span class="best">84.2% ✓</span></td><td>0.82%</td><td>2,84,127</td></tr>
+        </tbody>
+      </table>
+    </div>
+    <div class="card">
+      <div class="ct">Scenario Implied Prices (₹)</div>
+      <div class="cw" style="height:200px"><canvas id="c3" role="img" aria-label="Scenario prices: Bear 410, Base 728, Bull 1473, CMP 2262">Bear ₹410, Base ₹728, Bull ₹1,473, CMP ₹2,262.</canvas></div>
+    </div>
+  </div>
+
+  <!-- Divider -->
+  <div style="border-top:0.5px solid var(--color-border-tertiary);margin-bottom:1.25rem;padding-top:1.25rem">
+    <div class="sec">Interactive DCF Calculator — adjust assumptions live</div>
+  </div>
+
+  <!-- Scenario buttons -->
+  <div class="sb-wrap">
+    <button onclick="setS('bear')" id="sBear">Bear Case</button>
+    <button onclick="setS('base')" id="sBase" class="act">Base Case</button>
+    <button onclick="setS('bull')" id="sBull">Bull Case</button>
+  </div>
+
+  <!-- Live KPIs -->
+  <div class="live-kpi">
+    <div class="lk"><div class="lkl">DCF Implied Price</div><div class="lkv" id="lPrice">₹957</div></div>
+    <div class="lk"><div class="lkl">Upside / Downside</div><div class="lkv red" id="lUD">–57.6%</div></div>
+    <div class="lk"><div class="lkl">Verdict</div><div style="font-size:13px;font-weight:500;color:var(--color-text-primary);margin-top:6px" id="lVerdict">Overvalued — quality premium</div></div>
+  </div>
+
+  <!-- Sliders -->
+  <div class="card" style="margin-bottom:1.25rem">
+    <div class="slider-row">
+      <div class="st"><span class="sn">Revenue Growth (avg)</span><span class="sv" id="vRG">5.5%</span></div>
+      <input type="range" id="sRG" min="2" max="12" step="0.5" value="5.5" oninput="upd()">
+    </div>
+    <div class="slider-row">
+      <div class="st"><span class="sn">EBIT Margin</span><span class="sv" id="vEM">23.3%</span></div>
+      <input type="range" id="sEM" min="15" max="32" step="0.5" value="23.3" oninput="upd()">
+    </div>
+    <div class="slider-row">
+      <div class="st"><span class="sn">WACC</span><span class="sv" id="vW">10.4%</span></div>
+      <input type="range" id="sW" min="7" max="15" step="0.1" value="10.44" oninput="upd()">
+    </div>
+    <div class="slider-row">
+      <div class="st"><span class="sn">Terminal Growth Rate</span><span class="sv" id="vTG">5.0%</span></div>
+      <input type="range" id="sTG" min="2" max="8" step="0.5" value="5" oninput="upd()">
+    </div>
+  </div>
+
+  <!-- Football field + Reverse DCF -->
+  <div class="chart-row">
+    <div class="card">
+      <div class="ct">Football Field — Valuation Range</div>
+      <div id="ff"></div>
+      <div class="ff-legend" id="ffleg"><span style="color:#E24B4A;font-weight:500">— CMP ₹2,262</span> &nbsp; <span style="color:#7F77DD;font-weight:500">— DCF implied</span></div>
+    </div>
+    <div class="card">
+      <div class="ct">Reverse DCF</div>
+      <div class="rev-box">
+        <div style="font-size:11px;color:var(--color-text-secondary)">Market pricing in</div>
+        <div class="rev-big">7.10%</div>
+        <div style="font-size:12px;color:var(--color-text-secondary);line-height:1.6">vs 6.51% historical CAGR<br>Gap: only +0.59%<br><br>Market premium = quality moat,<br>not irrational growth speculation.</div>
+      </div>
+      <div style="margin-top:12px">
+        <div style="font-size:11px;font-weight:500;color:var(--color-text-secondary);text-transform:uppercase;letter-spacing:.06em;margin-bottom:8px">Scenario prices</div>
+        <div style="display:flex;justify-content:space-between;font-size:13px;padding:5px 0;border-bottom:0.5px solid var(--color-border-tertiary)"><span style="color:var(--color-text-secondary)">Bear</span><span style="color:#A32D2D;font-weight:500">₹410 (–81.9%)</span></div>
+        <div style="display:flex;justify-content:space-between;font-size:13px;padding:5px 0;border-bottom:0.5px solid var(--color-border-tertiary)"><span style="color:var(--color-text-secondary)">Base</span><span style="color:#185FA5;font-weight:500">₹728 (–67.8%)</span></div>
+        <div style="display:flex;justify-content:space-between;font-size:13px;padding:5px 0"><span style="color:var(--color-text-secondary)">Bull</span><span style="color:#3B6D11;font-weight:500">₹1,473 (–34.9%)</span></div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.1/chart.umd.js"></script>
+<script>
+const isDark = matchMedia('(prefers-color-scheme:dark)').matches;
+const tc = isDark?'rgba(255,255,255,0.5)':'rgba(0,0,0,0.4)';
+const gc = isDark?'rgba(255,255,255,0.07)':'rgba(0,0,0,0.06)';
+const baseO = {responsive:true,maintainAspectRatio:false,plugins:{legend:{display:false},tooltip:{mode:'index',intersect:false}},scales:{x:{ticks:{color:tc,font:{size:11}},grid:{color:gc}},y:{ticks:{color:tc,font:{size:11}},grid:{color:gc}}}};
+
+new Chart(document.getElementById('c1'),{
+  type:'bar',
+  data:{labels:['FY21','FY22','FY23','FY24','FY25','FY26'],
+  datasets:[
+    {label:'Revenue',data:[47028,52446,60580,61896,63121,64468],backgroundColor:'#378ADD',borderRadius:3},
+    {label:'Net Profit',data:[7999,8892,10143,10282,10671,15059],backgroundColor:'#1D9E75',borderRadius:3}
+  ]},
+  options:{...baseO,scales:{x:{ticks:{color:tc,font:{size:11}},grid:{color:gc}},y:{ticks:{color:tc,font:{size:11},callback:v=>'₹'+(v/1000).toFixed(0)+'k'},grid:{color:gc}}}}
+});
+
+new Chart(document.getElementById('c2'),{
+  type:'line',
+  data:{labels:['FY22','FY23','FY24','FY25','FY26'],
+  datasets:[
+    {label:'EBITDA',data:[26.6,25.2,25.6,25.7,25.4],borderColor:'#BA7517',backgroundColor:'rgba(186,117,23,0.08)',tension:0.3,fill:true,borderWidth:2,pointRadius:4,pointBackgroundColor:'#BA7517'},
+    {label:'Net Profit',data:[17.0,16.7,16.6,16.9,23.4],borderColor:'#D4537E',backgroundColor:'rgba(212,83,126,0.08)',tension:0.3,fill:true,borderWidth:2,pointRadius:4,pointBackgroundColor:'#D4537E',borderDash:[5,3]}
+  ]},
+  options:{...baseO,scales:{x:{ticks:{color:tc,font:{size:11}},grid:{color:gc}},y:{ticks:{color:tc,font:{size:11},callback:v=>v+'%'},grid:{color:gc},min:10,max:32}}}
+});
+
+new Chart(document.getElementById('c3'),{
+  type:'bar',
+  data:{labels:['Bear','Base','Bull','CMP'],
+  datasets:[{data:[410,728,1473,2262],backgroundColor:['#E24B4A','#378ADD','#639922','#BA7517'],borderRadius:4}]},
+  options:{responsive:true,maintainAspectRatio:false,plugins:{legend:{display:false},tooltip:{callbacks:{label:c=>'₹'+c.raw.toLocaleString('en-IN')}}},scales:{x:{ticks:{color:tc,font:{size:11}},grid:{display:false}},y:{ticks:{color:tc,font:{size:11},callback:v=>'₹'+(v/1000).toFixed(1)+'k'},grid:{color:gc},min:0}}}
+});
+
+const CMP=2262,BASE_REV=64468,TAX=0.252,DEP_B=1333,CAP_B=1228,DWC=200,ND=1478,SH=234.96;
+const sc={bear:{rg:3.5,em:21,w:11.44,tg:4},base:{rg:5.5,em:23.3,w:10.44,tg:5},bull:{rg:8,em:25,w:9.44,tg:6}};
+
+function dcf(rg,em,w,tg){
+  const r=rg/100,m=em/100,d=w/100,g=tg/100;
+  let rev=BASE_REV,dep=DEP_B,cap=CAP_B,pv=0,lf=0;
+  for(let i=1;i<=5;i++){rev*=(1+r);dep*=1.03;cap*=1.04;const fcf=rev*m*(1-TAX)+dep-cap-DWC;pv+=fcf/Math.pow(1+d,i);if(i===5)lf=fcf;}
+  const tv=lf*(1+g)/(d-g);
+  return Math.round((pv+tv/Math.pow(1+d,5)-ND)/SH);
+}
+
+function verdict(p){
+  const x=(p-CMP)/CMP*100;
+  if(x>10)return'Undervalued — buy signal';
+  if(x>-20)return'Fair value — hold';
+  if(x>-50)return'Overvalued — quality premium';
+  return'Significantly overvalued';
+}
+
+function buildFF(ip){
+  const MAX=5500;
+  const rows=[
+    {l:'DCF sensitivity',lo:630,hi:3108,c:'#378ADD'},
+    {l:'P/E comps',lo:1168,hi:5272,c:'#D4537E'},
+    {l:'52-week range',lo:2023,hi:2750,c:'#1D9E75'},
+    {l:'Analyst targets',lo:1799,hi:3200,c:'#BA7517'},
+    {l:'DCF (live)',lo:Math.max(50,ip-60),hi:ip+60,c:'#7F77DD'}
+  ];
+  document.getElementById('ff').innerHTML=rows.map(r=>{
+    const lp=(r.lo/MAX*100).toFixed(1),wp=((r.hi-r.lo)/MAX*100).toFixed(1);
+    const cp=(CMP/MAX*100).toFixed(1),ip2=(ip/MAX*100).toFixed(1);
+    return`<div class="fb-row"><span class="fb-lbl">${r.l}</span><div class="fb-track"><div class="fb-fill" style="left:${lp}%;width:${wp}%;background:${r.c}"></div><div class="fb-line" style="left:${cp}%;background:#E24B4A"></div>${r.l==='DCF (live)'?`<div class="fb-line" style="left:${ip2}%;background:#7F77DD"></div>`:''}</div><span class="fb-ends">₹${r.lo.toLocaleString('en-IN')}–${r.hi>=1000?(r.hi/1000).toFixed(1)+'k':r.hi}</span></div>`;
+  }).join('');
+}
+
+function upd(){
+  const rg=+document.getElementById('sRG').value,em=+document.getElementById('sEM').value;
+  const w=+document.getElementById('sW').value,tg=+document.getElementById('sTG').value;
+  document.getElementById('vRG').textContent=rg.toFixed(1)+'%';
+  document.getElementById('vEM').textContent=em.toFixed(1)+'%';
+  document.getElementById('vW').textContent=w.toFixed(1)+'%';
+  document.getElementById('vTG').textContent=tg.toFixed(1)+'%';
+  const p=dcf(rg,em,w,tg);
+  const pct=((p-CMP)/CMP*100).toFixed(1);
+  document.getElementById('lPrice').textContent='₹'+p.toLocaleString('en-IN');
+  const ud=document.getElementById('lUD');
+  ud.textContent=(pct>0?'+':'')+pct+'%';
+  ud.className='lkv '+(pct<0?'red':'grn');
+  document.getElementById('lVerdict').textContent=verdict(p);
+  buildFF(p);
+}
+
+function setS(s){
+  const v=sc[s];
+  document.getElementById('sRG').value=v.rg;
+  document.getElementById('sEM').value=v.em;
+  document.getElementById('sW').value=v.w;
+  document.getElementById('sTG').value=v.tg;
+  ['bear','base','bull'].forEach(x=>{
+    const id='s'+x.charAt(0).toUpperCase()+x.slice(1);
+    document.getElementById(id).className=x===s?'act':'';
+  });
+  upd();
+}
+
+upd();
+</script>
